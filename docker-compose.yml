@@ -1,0 +1,48 @@
+version: '3.8'
+
+services:
+  ml-service:
+    build: .
+    container_name: logired-ml-microservice
+    ports:
+      - "8001:8000"  # Puerto 8001 en el host, 8000 en el contenedor
+    environment:
+      - DEBUG=False
+      - API_HOST=0.0.0.0
+      - API_PORT=8000
+      - DATABASE_URL=sqlite:///./logired_ml.db
+      # Para PostgreSQL, descomentar:
+      # - DATABASE_URL=postgresql://logired:password@db:5432/logired_ml
+      - GO_API_URL=http://host.docker.internal:8080  # Para Windows/Mac
+      # - GO_API_URL=http://go-api:8080  # Para Linux
+    volumes:
+      - ./models:/app/models
+      - ./logired_ml.db:/app/logired_ml.db
+    depends_on:
+      - db  # Descomentar si usas PostgreSQL
+    networks:
+      - logired-network
+    restart: unless-stopped
+
+  # Descomenta esto si quieres usar PostgreSQL en lugar de SQLite
+  # db:
+  #   image: postgres:15-alpine
+  #   container_name: logired-ml-db
+  #   environment:
+  #     POSTGRES_USER: logired
+  #     POSTGRES_PASSWORD: password
+  #     POSTGRES_DB: logired_ml
+  #   ports:
+  #     - "5433:5432"
+  #   volumes:
+  #     - postgres_data:/var/lib/postgresql/data
+  #   networks:
+  #     - logired-network
+  #   restart: unless-stopped
+
+# volumes:
+#   postgres_data:
+
+networks:
+  logired-network:
+    driver: bridge
