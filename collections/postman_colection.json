@@ -1,0 +1,200 @@
+{
+  "info": {
+    "_postman_id": "logired-ml-1",
+    "name": "LogiRed ML Microservice",
+    "description": "Colección de pruebas para el microservicio de K-Means",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/health",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "health"]
+        },
+        "description": "Verifica que el servicio esté operativo"
+      },
+      "response": []
+    },
+    {
+      "name": "2. Inferencia Válida (Premium)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"driver_id\": 27,\n  \"rating\": 4.8,\n  \"total_trips_completed\": 150,\n  \"total_trips_cancelled\": 5,\n  \"response_time_minutes\": 2.5,\n  \"days_in_platform\": 180,\n  \"vehicle_count\": 1,\n  \"documents_verified\": true\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/infer",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "infer"]
+        },
+        "description": "Inferencia con datos válidos - Espera cluster=0 (Premium)"
+      },
+      "response": []
+    },
+    {
+      "name": "3. Error 422: Payload incompleto",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"driver_id\": 27,\n  \"rating\": 4.8\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/infer",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "infer"]
+        },
+        "description": "Faltan campos - Espera 422 Unprocessable Entity"
+      },
+      "response": []
+    },
+    {
+      "name": "4. Error 422: Tipo incorrecto",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"driver_id\": \"no-es-numero\",\n  \"rating\": 4.8,\n  \"total_trips_completed\": 150,\n  \"total_trips_cancelled\": 5,\n  \"response_time_minutes\": 2.5,\n  \"days_in_platform\": 180,\n  \"vehicle_count\": 1,\n  \"documents_verified\": true\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/infer",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "infer"]
+        },
+        "description": "driver_id debe ser integer, no string - Espera 422"
+      },
+      "response": []
+    },
+    {
+      "name": "5. Error 422: Valor fuera de rango",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"driver_id\": 27,\n  \"rating\": 6.5,\n  \"total_trips_completed\": 150,\n  \"total_trips_cancelled\": 5,\n  \"response_time_minutes\": 2.5,\n  \"days_in_platform\": 180,\n  \"vehicle_count\": 1,\n  \"documents_verified\": true\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/infer",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "infer"]
+        },
+        "description": "rating 6.5 > 5 (máximo) - Espera 422"
+      },
+      "response": []
+    },
+    {
+      "name": "6. Historial - Todas las inferencias",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/history?limit=50&offset=0",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "history"],
+          "query": [
+            {
+              "key": "limit",
+              "value": "50"
+            },
+            {
+              "key": "offset",
+              "value": "0"
+            }
+          ]
+        },
+        "description": "Obtiene últimas 50 inferencias - Espera 200 OK"
+      },
+      "response": []
+    },
+    {
+      "name": "7. Historial - Filtrar por conductor",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/history?driver_id=27&limit=10",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "history"],
+          "query": [
+            {
+              "key": "driver_id",
+              "value": "27"
+            },
+            {
+              "key": "limit",
+              "value": "10"
+            }
+          ]
+        },
+        "description": "Historial solo del conductor 27 - Espera 200 OK"
+      },
+      "response": []
+    },
+    {
+      "name": "8. Historial - Paginación",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/history?limit=10&offset=20",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "history"],
+          "query": [
+            {
+              "key": "limit",
+              "value": "10"
+            },
+            {
+              "key": "offset",
+              "value": "20"
+            }
+          ]
+        },
+        "description": "Obtiene registros 20-30 - Prueba paginación"
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000",
+      "type": "string"
+    },
+    {
+      "key": "api_key",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}
